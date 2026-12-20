@@ -1,0 +1,6 @@
+metric,mean,sd,current
+HR (bpm),62.0,4.0,68.0
+HRV (ms),58.0,8.0,52.0
+SpO2 (%),98.0,0.7,97.6
+Skin Temp (C),33.4,0.3,33.6
+Resp Rate (rpm),14.0,1.5,14.8
