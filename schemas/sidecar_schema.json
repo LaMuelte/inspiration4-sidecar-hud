@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LaMuelte/inspiration4-sidecar-hud/schemas/sidecar_schema.json",
+  "title": "Inspiration4 Multi-Omic Bio-Telemetry Sidecar HUD Schema",
+  "description": "Input/output contract for the air-gapped, read-only 4-tier CDSS prototype integrating NASA OSDR Inspiration4 datasets (OSD-569, OSD-570, OSD-571, OSD-575, OSD-656).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mode",
+    "tier1_wearable_stream",
+    "tier2_plasma_evp_osd571",
+    "tier3_pbmc_osd570",
+    "tier4_urine_osd656",
+    "human_in_the_loop_gate"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "mode": {
+      "type": "string",
+      "const": "air_gapped_read_only"
+    },
+    "tier1_wearable_stream": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "hr_bpm",
+          "hrv_ms",
+          "spo2_pct",
+          "skin_temp_c",
+          "resp_rate",
+          "z_score",
+          "alert_level"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hr_bpm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hrv_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "spo2_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "skin_temp_c": {
+            "type": "number"
+          },
+          "resp_rate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "z_score": {
+            "type": "number"
+          },
+          "alert_level": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "AMBER",
+              "RED"
+            ]
+          }
+        }
+      }
+    },
+    "tier2_plasma_evp_osd571": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "corr_fp1_rp3_lp3",
+        "max_abs_resid",
+        "qc_status",
+        "biomarkers"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "const": "OSD-571"
+        },
+        "corr_fp1_rp3_lp3": {
+          "type": "number",
+          "minimum": 0.999999,
+          "maximum": 1.0
+        },
+        "max_abs_resid": {
+          "type": "number",
+          "maximum": 1e-12
+        },
+        "qc_status": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "biomarkers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tier3_pbmc_osd570": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "glds_id",
+        "source_file",
+        "records"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "const": "OSD-570"
+        },
+        "glds_id": {
+          "type": "string",
+          "const": "GLDS-562"
+        },
+        "source_file": {
+          "type": "string",
+          "const": "outputs/osd570_pbmc_resilience_genes.csv"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "gene_symbol",
+              "cell_subset",
+              "contrast_tab",
+              "avg_log2fc"
+            ],
+            "properties": {
+              "gene_symbol": {
+                "type": "string"
+              },
+              "cell_subset": {
+                "type": "string",
+                "enum": [
+                  "CD14+",
+                  "CD16+"
+                ]
+              },
+              "contrast_tab": {
+                "type": "string",
+                "pattern": "^I4-(FP1|FP2|FP3|RP1|RP2|RP3|LP1|LP2|LP3)$"
+              },
+              "avg_log2fc": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tier4_urine_osd656": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "lsds_id",
+        "source_file",
+        "records"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "const": "OSD-656"
+        },
+        "lsds_id": {
+          "type": "string",
+          "const": "LSDS-64"
+        },
+        "source_file": {
+          "type": "string",
+          "const": "outputs/osd656_urine_resilience.csv"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sample_id",
+              "timepoint",
+              "marker",
+              "value"
+            ],
+            "properties": {
+              "sample_id": {
+                "type": "string"
+              },
+              "timepoint": {
+                "type": "string"
+              },
+              "marker": {
+                "type": "string",
+                "enum": [
+                  "S100A12",
+                  "TGFB1"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "human_in_the_loop_gate": {
+      "type": "object",
+      "required": [
+        "confirmation_required",
+        "confirmed_by_operator"
+      ],
+      "properties": {
+        "confirmation_required": {
+          "type": "boolean",
+          "const": true
+        },
+        "confirmed_by_operator": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
